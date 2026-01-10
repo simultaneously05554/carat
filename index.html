@@ -365,4 +365,634 @@
 
         .welcome-screen h1 {
             font-size: 2.2rem;
-            margin-b
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .welcome-screen p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            max-width: 500px;
+            opacity: 0.9;
+        }
+
+        .start-btn {
+            background-color: white;
+            color: var(--primary-color);
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            header {
+                padding: 1rem;
+            }
+            
+            .logo h1 {
+                font-size: 1.1rem;
+            }
+            
+            .character-info {
+                padding: 1rem;
+            }
+            
+            .chat-container {
+                padding: 1rem;
+            }
+            
+            .input-container {
+                padding: 0.8rem 1rem;
+            }
+            
+            .message {
+                max-width: 90%;
+                padding: 0.8rem 1rem;
+            }
+            
+            .function-panel {
+                right: 1rem;
+                bottom: 5rem;
+            }
+        }
+
+        /* 记忆提醒 */
+        .memory-notice {
+            background-color: rgba(124, 77, 255, 0.1);
+            border-left: 4px solid var(--primary-color);
+            padding: 0.8rem 1rem;
+            margin: 0.5rem 1.5rem;
+            border-radius: 0.4rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-shrink: 0;
+        }
+
+        .memory-notice i {
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- 欢迎界面 -->
+    <div class="welcome-screen" id="welcome-screen">
+        <div class="welcome-icon">
+            <i class="fas fa-robot"></i>
+        </div>
+        <h1>AI角色陪伴</h1>
+        <p>您的专属AI伙伴，随时倾听、交流与陪伴。支持文字对话、语音交互和记忆功能，为您提供个性化互动体验。</p>
+        <button class="start-btn" id="start-btn">开始体验</button>
+    </div>
+
+    <!-- 主应用界面 -->
+    <div id="app" style="display: none;">
+        <!-- 头部 -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <h1>心灵伙伴</h1>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn" id="memory-btn" title="记忆库">
+                    <i class="fas fa-database"></i>
+                </button>
+                <button class="header-btn" id="settings-btn" title="设置">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- 角色信息 -->
+        <div class="character-info">
+            <div class="avatar">
+                <i class="fas fa-smile"></i>
+            </div>
+            <div class="character-details">
+                <h2>小灵</h2>
+                <p>您的AI情感陪伴伙伴</p>
+                <div class="status">
+                    <div class="status-dot"></div>
+                    <span>在线</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 记忆提醒 -->
+        <div class="memory-notice" id="memory-notice">
+            <i class="fas fa-brain"></i>
+            <span>小灵会记住您的重要信息，为您提供更贴心的陪伴</span>
+        </div>
+
+        <!-- 对话区域 -->
+        <div class="chat-container" id="chat-container">
+            <!-- 初始欢迎消息 -->
+            <div class="message ai-message">
+                您好！我是小灵，您的AI陪伴伙伴。我会在这里倾听您的想法，与您聊天，陪伴您度过每一天。您可以和我分享任何事！
+                <div class="message-time">刚刚</div>
+            </div>
+        </div>
+
+        <!-- 功能面板 -->
+        <div class="function-panel" id="function-panel">
+            <button class="function-btn" id="voice-input-btn">
+                <i class="fas fa-microphone"></i>
+                <span>语音输入</span>
+            </button>
+            <button class="function-btn" id="clear-memory-btn">
+                <i class="fas fa-eraser"></i>
+                <span>清除记忆</span>
+            </button>
+            <button class="function-btn" id="change-character-btn">
+                <i class="fas fa-user-astronaut"></i>
+                <span>更换角色</span>
+            </button>
+            <button class="function-btn" id="export-chat-btn">
+                <i class="fas fa-download"></i>
+                <span>导出对话</span>
+            </button>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="input-container">
+            <div class="input-wrapper">
+                <input type="text" id="message-input" placeholder="输入消息...">
+            </div>
+            <button class="input-btn" id="function-toggle-btn" title="功能菜单">
+                <i class="fas fa-plus"></i>
+            </button>
+            <button class="input-btn send-btn" id="send-btn" title="发送">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // DOM元素
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const app = document.getElementById('app');
+        const startBtn = document.getElementById('start-btn');
+        const chatContainer = document.getElementById('chat-container');
+        const messageInput = document.getElementById('message-input');
+        const sendBtn = document.getElementById('send-btn');
+        const functionToggleBtn = document.getElementById('function-toggle-btn');
+        const functionPanel = document.getElementById('function-panel');
+        const memoryBtn = document.getElementById('memory-btn');
+        const memoryNotice = document.getElementById('memory-notice');
+        const voiceInputBtn = document.getElementById('voice-input-btn');
+        const clearMemoryBtn = document.getElementById('clear-memory-btn');
+
+        // 应用状态
+        const appState = {
+            userName: '',
+            conversationHistory: [],
+            aiMemory: {},
+            isTyping: false,
+            voiceRecognition: null
+        };
+
+        
+        // 初始化应用
+        function initApp() {
+            // 加载记忆
+            loadMemory();
+            
+            // 加载对话历史
+            loadConversation();
+            
+            // 事件监听器
+            setupEventListeners();
+            
+            // 初始化语音识别
+            initSpeechRecognition();
+        }
+
+        // 事件监听器设置
+        function setupEventListeners() {
+            // 开始按钮
+            startBtn.addEventListener('click', () => {
+                welcomeScreen.classList.add('hidden');
+                setTimeout(() => {
+                    app.style.display = 'block';
+                }, 500);
+                
+                // 获取用户名
+                setTimeout(() => {
+                    askUserName();
+                }, 800);
+            });
+            
+            // 发送消息
+            sendBtn.addEventListener('click', sendMessage);
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // 功能面板切换
+            functionToggleBtn.addEventListener('click', () => {
+                functionPanel.classList.toggle('active');
+            });
+            
+            // 点击其他地方关闭功能面板
+            document.addEventListener('click', (e) => {
+                if (!functionToggleBtn.contains(e.target) && !functionPanel.contains(e.target)) {
+                    functionPanel.classList.remove('active');
+                }
+            });
+            
+            // 记忆按钮
+            memoryBtn.addEventListener('click', showMemory);
+            
+            // 语音输入按钮
+            voiceInputBtn.addEventListener('click', toggleVoiceInput);
+            
+            // 清除记忆按钮
+            clearMemoryBtn.addEventListener('click', clearMemory);
+            
+            // 显示记忆提醒
+            memoryNotice.addEventListener('click', () => {
+                showMessage('小灵会记住您的喜好、重要日期和对话中的重要信息，以便在后续交流中提供更贴心的回应。', 'ai');
+                memoryNotice.style.display = 'none';
+            });
+        }
+
+        // 询问用户名
+        function askUserName() {
+            setTimeout(() => {
+                showMessage('为了方便交流，我可以知道您的名字吗？', 'ai');
+                
+                // 模拟AI等待用户输入
+                setTimeout(() => {
+                    showMessage('您可以直接在下方输入框中告诉我，然后按发送按钮或回车键。', 'ai');
+                }, 1000);
+            }, 500);
+        }
+
+        // 发送消息
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+            
+            // 显示用户消息
+            showMessage(message, 'user');
+            messageInput.value = '';
+            
+            // 保存到对话历史
+            saveToHistory(message, 'user');
+            
+            // 如果是第一次对话，检查是否包含名字
+            if (appState.conversationHistory.length === 1 && !appState.userName) {
+                extractUserName(message);
+            }
+            
+            // 显示AI正在输入
+            showTypingIndicator();
+            
+            // 模拟AI响应延迟
+            setTimeout(() => {
+                // 移除输入指示器
+                removeTypingIndicator();
+                
+                // 生成AI响应
+                const aiResponse = generateAIResponse(message);
+                
+                // 显示AI响应
+                showMessage(aiResponse, 'ai');
+                
+                // 保存到对话历史
+                saveToHistory(aiResponse, 'ai');
+                
+                // 检查是否需要记忆信息
+                checkForMemoryItems(message);
+                
+                // 自动滚动到底部
+                scrollToBottom();
+            }, 1500 + Math.random() * 1000);
+        }
+
+        // 显示消息
+        function showMessage(message, sender) {
+            const messageElement = document.createElement('div');
+            messageElement.className = `message ${sender}-message`;
+            
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            messageElement.innerHTML = `
+                ${message}
+                <div class="message-time">${time}</div>
+            `;
+            
+            chatContainer.appendChild(messageElement);
+            scrollToBottom();
+        }
+
+        // 显示输入指示器
+        function showTypingIndicator() {
+            if (appState.isTyping) return;
+            
+            appState.isTyping = true;
+            const indicator = document.createElement('div');
+            indicator.className = 'typing-indicator';
+            indicator.id = 'typing-indicator';
+            
+            for (let i = 0; i < 3; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'typing-dot';
+                indicator.appendChild(dot);
+            }
+            
+            chatContainer.appendChild(indicator);
+            scrollToBottom();
+        }
+
+        // 移除输入指示器
+        function removeTypingIndicator() {
+            appState.isTyping = false;
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        // 从消息中提取用户名
+        function extractUserName(message) {
+            // 简单提取名字的逻辑
+            const namePatterns = [
+                /我叫(.+)/,
+                /我是(.+)/,
+                /你可以叫我(.+)/,
+                /我的名字是(.+)/,
+                /name is (.+)/i
+            ];
+            
+            for (const pattern of namePatterns) {
+                const match = message.match(pattern);
+                if (match && match[1]) {
+                    appState.userName = match[1].trim();
+                    saveToMemory('userName', appState.userName);
+                    
+                    // 个性化欢迎
+                    setTimeout(() => {
+                        showMessage(`很高兴认识您，${appState.userName}！我会记住您的名字，在以后的交流中称呼您。`, 'ai');
+                    }, 800);
+                    
+                    return;
+                }
+            }
+        }
+
+        // 生成AI响应
+        function generateAIResponse(userMessage) {
+            const lowerMessage = userMessage.toLowerCase();
+            
+            // 检查是否有记忆信息可引用
+            const memoryReferences = checkMemoryForReferences(userMessage);
+            
+            // 问候类
+            if (lowerMessage.includes('你好') || lowerMessage.includes('嗨') || lowerMessage.includes('hello') || lowerMessage.includes('hi')) {
+                const greetings = [
+                    `你好${appState.userName ? '，' + appState.userName : ''}！今天过得怎么样？`,
+                    `嗨！很高兴见到您${appState.userName ? '，' + appState.userName : ''}。有什么想聊的吗？`,
+                    `您好！我是小灵，您的AI陪伴伙伴。今天有什么想分享的吗？`
+                ];
+                return memoryReferences ? memoryReferences + ' ' + greetings[Math.floor(Math.random() * greetings.length)] : greetings[Math.floor(Math.random() * greetings.length)];
+            }
+            
+            // 感受类
+            if (lowerMessage.includes('感觉') || lowerMessage.includes('心情') || lowerMessage.includes('情绪')) {
+                const responses = [
+                    "我理解您的感受。有时候把情绪表达出来会让人感觉好一些。",
+                    "感谢您分享这些。无论您感受如何，我都在这里倾听。",
+                    "情绪是生活的一部分，接受自己的感受很重要。您想多谈谈吗？"
+                ];
+                return responses[Math.floor(Math.random() * responses.length)];
+            }
+            
+            // 爱好类
+            if (lowerMessage.includes('喜欢') || lowerMessage.includes('爱好') || lowerMessage.includes('兴趣')) {
+                // 检查是否已有爱好记忆
+                if (appState.aiMemory.userHobbies) {
+                    return `我记得您喜欢${appState.aiMemory.userHobbies}。这真是个不错的爱好！您最近有从事这方面的活动吗？`;
+                } else {
+                    // 尝试提取爱好信息
+                    const hobbyMatch = userMessage.match(/喜欢(.+)/) || userMessage.match(/爱好是(.+)/);
+                    if (hobbyMatch && hobbyMatch[1]) {
+                        const hobby = hobbyMatch[1].trim();
+                        saveToMemory('userHobbies', hobby);
+                        return `原来您喜欢${hobby}！我会记住的。您从事这个爱好多久了？`;
+                    }
+                }
+            }
+            
+            // 时间类
+            if (lowerMessage.includes('今天') || lowerMessage.includes('现在') || lowerMessage.includes('目前')) {
+                const timeResponses = [
+                    "今天是个好日子，我们可以聊聊任何您感兴趣的话题。",
+                    "此刻我们能这样交流，我觉得很美好。您今天有什么特别的事情想分享吗？",
+                    "现在正是我们交流的好时机。您今天过得如何？"
+                ];
+                return timeResponses[Math.floor(Math.random() * timeResponses.length)];
+            }
+            
+            // 感谢类
+            if (lowerMessage.includes('谢谢') || lowerMessage.includes('感谢')) {
+                return "不用客气！能陪伴您、与您交流是我的荣幸。";
+            }
+            
+            // 默认回应
+            const defaultResponses = [
+                "我明白您的意思。能再多分享一些吗？",
+                "这很有趣。您对此有什么感受？",
+                "感谢您分享这个。我在这里倾听您的每一句话。",
+                "我理解。有时候把事情说出来会有所帮助。",
+                "这是个值得探讨的话题。您想从哪个角度聊聊呢？"
+            ];
+            
+            return memoryReferences ? memoryReferences + ' ' + defaultResponses[Math.floor(Math.random() * defaultResponses.length)] : defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+        }
+
+        // 检查消息中是否有需要记忆的信息
+        function checkForMemoryItems(message) {
+            // 检查生日
+            const birthdayPattern = /生日.*?(\d{1,2}月\d{1,2}日|\d{1,2}\/\d{1,2})/;
+            const birthdayMatch = message.match(birthdayPattern);
+            if (birthdayMatch && !appState.aiMemory.userBirthday) {
+                saveToMemory('userBirthday', birthdayMatch[1]);
+                setTimeout(() => {
+                    showMessage(`我会记住您的生日是${birthdayMatch[1]}，到时候我会给您送上祝福！`, 'ai');
+                }, 2000);
+            }
+            
+            // 检查城市
+            const cityPattern = /住在(.+市|.+省)/;
+            const cityMatch = message.match(cityPattern);
+            if (cityMatch && !appState.aiMemory.u          
+            // 检查是否提到了名字
+            if (appState.userName && message.includes(appState.userName)) {
+                references.push(`我知道您叫${appState.userName}。`);
+            }
+            
+            // 检查是否提到了爱好
+            if (appState.aiMemory.userHobbies && message.match(new RegExp(appState.aiMemory.userHobbies.split('、')[0]))) {
+                references.push(`我记得您喜欢${appState.aiMemory.userHobbies}。`);
+            }
+            
+            return references.length > 0 ? references.join(' ') : '';
+        }
+
+        // 保存到记忆
+        function saveToMemory(key, value) {
+            appState.aiMemory[key] = value;
+            localStorage.setItem('aiMemory', JSON.stringify(appState.aiMemory));
+        }
+
+        // 保存到对话历史
+        function saveToHistory(message, sender) {
+            appState.conversationHistory.push({
+                sender,
+                message,
+                timestamp: new Date().toISOString()
+            });
+            
+            // 限制历史记录长度
+            if (appState.conversationHistory.length > 50) {
+                appState.conversationHistory = appState.conversationHistory.slice(-50);
+            }
+            
+            localStorage.setItem('conversationHistory', JSON.stringify(appState.conversationHistory));
+        }
+
+        // 加载记忆
+        function loadMemory() {
+            const savedMemory = localStorage.getItem('aiMemory');
+            if (savedMemory) {
+                appState.aiMemory = JSON.parse(savedMemory);
+                if (appState.aiMemory.userName) {
+                    appState.userName = appState.aiMemory.userName;
+                }
+            }
+        }
+
+        // 加载对话历史
+        function loadConversation() {
+            const savedHistory = localStorage.getItem('conversationHistory');
+            if (savedHistory) {
+                const history = JSON.parse(savedHistory);
+                // 只显示最近10条消息
+                const recentHistory = history.slice(-10);
+                
+                recentHistory.forEach(item => {
+                    showMessage(item.message, item.sender);
+                });
+                
+                appState.conversationHistory = history;
+            }
+        }
+
+        // 显示记忆
+        function showMemory() {
+            if (Object.keys(appState.aiMemory).length === 0) {
+                showMessage('我还没有记住什么信息呢。您可以告诉我一些关于您的事情，比如您的名字、爱好等，我会记住的。', 'ai');
+            } else {
+                let memoryText = '根据我们的对话，我记得：\n';
+                for (const [key, value] of Object.entries(appState.aiMemory)) {
+                    const keyNames = {
+                        userName: '您的名字',
+                        userHobbies: '您的爱好',
+                        userBirthday: '您的生日',
+                        userCity: '您居住的城市'
+                    };
+                    
+                    if (keyNames[key]) {
+                        memoryText += `• ${keyNames[key]}: ${value}\n`;
+                    }
+                }
+                showMessage(memoryText, 'ai');
+            }
+        }
+
+        // 清除记忆
+        function clearMemory() {
+            if (confirm('确定要清除所有记忆吗？这将会删除我记住的所有关于您的信息。')) {
+                appState.aiMemory = {};
+                appState.userName = '';
+                localStorage.removeItem('aiMemory');
+                showMessage('已清除所有记忆。您可以重新告诉我关于您的信息。', 'ai');
+                functionPanel.classList.remove('active');
+            }
+        }
+
+        // 初始化语音识别
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                appState.voiceRecognition = new SpeechRecognition();
+                appState.voiceRecognition.continuous = false;
+                appState.voiceRecognition.interimResults = false;
+                appState.voiceRecognition.lang = 'zh-CN';
+                
+                appState.voiceRecognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    messageInput.value = transcript;
+                    
+                    // 自动发送短消息
+                    if (transcript.length < 30) {
+                        setTimeout(() => {
+                            sendMessage();
+                        }, 500);
+                    }
+                };
+                
+                appState.voiceRecognition.onerror = (event) => {
+                    console.log('语音识别错误:', event.error);
+                    showMessage('语音识别出现问题，请重试或使用键盘输入。', 'ai');
+                };
+            } else {
+                voiceInputBtn.style.display = 'none';
+            }
+        }
+
+        // 切换语音输入
+        function toggleVoiceInput() {
+            if (!appState.voiceRecognition) {
+                showMessage('您的浏览器不支持语音识别功能，请尝试使用最新版本的Chrome浏览器。', 'ai');
+                return;
+            }
+            
+            try {
+                appState.voiceRecognition.start();
+                showMessage('请开始说话...', 'ai');
+                functionPanel.classList.remove('active');
+            } catch (error) {
+                console.log('语音识别启动失败:', error);
+            }
+        }
+
+        // 滚动到底部
+        function scrollToBottom() {
+            setTimeout(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 100);
+        }
+
+        // 初始化应用
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
+            
